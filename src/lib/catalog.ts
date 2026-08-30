@@ -32,11 +32,26 @@ export const CATEGORIES: CatDef[] = [
   { id: "microsoft", name: "Microsoft Technologies", short: "Microsoft", icon: "grid", c1: "#0EA5E9", c2: "#16A34A" },
   { id: "pm", name: "Project Management", short: "PM", icon: "list", c1: "#7C3AED", c2: "#0891B2" },
   { id: "english", name: "English & Communication", short: "English", icon: "languages", c1: "#0D9488", c2: "#4338CA" },
+  { id: "javascript", name: "JavaScript", short: "JS", icon: "terminal", c1: "#FACC15", c2: "#D97706" },
+  { id: "typescript", name: "TypeScript", short: "TS", icon: "shield", c1: "#2563EB", c2: "#0EA5E9" },
+  { id: "react", name: "React", short: "React", icon: "atom", c1: "#0EA5E9", c2: "#22D3EE" },
+  { id: "nextjs", name: "Next.js", short: "Next.js", icon: "globe", c1: "#334155", c2: "#7C3AED" },
+  { id: "aws", name: "AWS", short: "AWS", icon: "cloud", c1: "#F59E0B", c2: "#B45309" },
+  { id: "azure", name: "Microsoft Azure", short: "Azure", icon: "cloud", c1: "#0EA5E9", c2: "#1D4ED8" },
+  { id: "gcp", name: "Google Cloud", short: "GCP", icon: "cloud", c1: "#16A34A", c2: "#0D9488" },
+  { id: "docker", name: "Docker", short: "Docker", icon: "box", c1: "#2563EB", c2: "#0284C7" },
+  { id: "kubernetes", name: "Kubernetes", short: "K8s", icon: "helm", c1: "#2563EB", c2: "#7C3AED" },
+  { id: "ethhack", name: "Ethical Hacking", short: "EthHack", icon: "bug", c1: "#7F1D1D", c2: "#DC2626" },
+  { id: "netsec", name: "Network Security", short: "NetSec", icon: "network", c1: "#0F766E", c2: "#334155" },
+  { id: "aisec", name: "AI Security", short: "AI Sec", icon: "shield", c1: "#7C3AED", c2: "#DC2626" },
+  { id: "databases", name: "Databases", short: "DBs", icon: "database", c1: "#0369A1", c2: "#334155" },
+  { id: "sysdesign", name: "System Design", short: "Design", icon: "sitemap", c1: "#475569", c2: "#0EA5E9" },
+  { id: "figma", name: "Figma", short: "Figma", icon: "pen", c1: "#DB2777", c2: "#F59E0B" },
 ];
 
 export const catById = (id: string): CatDef => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
 
-export interface Instructor { id: string; name: string; title: string; bio: string; color: string; students: number; rating: number; courses: number }
+export interface Instructor { id: string; name: string; title: string; bio: string; color: string; students: number; rating: number; courses: number; channel?: string; channelUrl?: string }
 
 export const INSTRUCTORS: Instructor[] = [
   { id: "in-1", name: "Dr. Imran Qureshi", title: "AI Research Lead · ex-DeepMind", bio: "12 years building ML systems at scale. Teaches the why before the how.", color: "#4338CA", students: 48200, rating: 4.9, courses: 6 },
@@ -47,13 +62,15 @@ export const INSTRUCTORS: Instructor[] = [
   { id: "in-6", name: "Ayesha Khan", title: "Cloud & DevOps Consultant", bio: "AWS/Azure certified architect; automates everything twice.", color: "#D97706", students: 19800, rating: 4.7, courses: 6 },
   { id: "in-7", name: "Diego Ramírez", title: "Mobile Lead · Flutter GDE", bio: "Google Developer Expert. 40+ apps shipped, zero tolerance for janky UI.", color: "#0891B2", students: 17500, rating: 4.8, courses: 3 },
   { id: "in-8", name: "Hannah Lee", title: "Product Designer · ex-Figma", bio: "Design systems nerd. Believes great UX is measurable.", color: "#DB2777", students: 15200, rating: 4.8, courses: 3 },
+  { id: "in-9", name: "freeCodeCamp.org", title: "Open-source learning community", bio: "Learn to code — free. Thousands of hours of full courses taught by industry experts, funded by donors.", color: "#0a0a23", students: 9500000, rating: 4.9, courses: 14, channel: "freeCodeCamp.org", channelUrl: "https://www.youtube.com/@freecodecamp" },
+  { id: "in-10", name: "3Blue1Brown", title: "Visual mathematics · Grant Sanderson", bio: "Animations that build genuine intuition for neural networks, linear algebra and calculus.", color: "#1b2a4a", students: 6200000, rating: 5.0, courses: 1, channel: "3Blue1Brown", channelUrl: "https://www.youtube.com/@3blue1brown" },
 ];
 
 export const instructorById = (id: string): Instructor => INSTRUCTORS.find((i) => i.id === id) ?? INSTRUCTORS[0];
 
 /* ---------------- lesson / course models ---------------- */
 
-export interface Lesson { id: string; title: string; minutes: number; preview?: boolean; points: string[] }
+export interface Lesson { id: string; title: string; minutes: number; preview?: boolean; points: string[]; yt?: string; ytCh?: string; transcript?: string }
 export interface Module { id: string; title: string; lessons: Lesson[] }
 export interface CatalogCourse {
   id: string; title: string; code: string; category: string; level: "Beginner" | "Intermediate" | "Advanced";
@@ -89,6 +106,8 @@ interface CourseSpec {
   id: string; title: string; code: string; cat: string; level: CatalogCourse["level"]; price: number;
   rating: number; rc: number; students: number; hours: number; heat: number; instructor: string; age: number;
   tags: string[]; skills: string[]; modules: [string, string[]][];
+  /** YouTube video attached to the first lesson (real, verified ID) + channel name */
+  yt?: string; ytCh?: string; transcript?: string;
 }
 
 function mk(s: CourseSpec): CatalogCourse {
@@ -111,6 +130,7 @@ function mk(s: CourseSpec): CatalogCourse {
       minutes: 6 + (Math.abs(hashCode(lt)) % 9),
       preview: mi === 0 && li === 0,
       points: pointsFor(lt, s.title),
+      ...(mi === 0 && li === 0 && s.yt ? { yt: s.yt, ytCh: s.ytCh, transcript: s.transcript ?? `In this opening lesson of ${s.title}, we set up the full mental map for the course.\n\nWe start from the problem ${s.title.toLowerCase()} solves, define the core vocabulary, and walk through a complete worked example end-to-end.\n\nKey takeaways: the building blocks and how they connect, the most common beginner mistakes and their fixes, and a preview of the capstone project you will build by the end of the course.` } : {}),
     })),
   }));
   return {
@@ -181,6 +201,51 @@ export const CATALOG: CatalogCourse[] = [
   mk({ id: "java", title: "Java Programming", code: "SE201", cat: "se", level: "Beginner", price: 59, rating: 4.6, rc: 1710, students: 13700, hours: 10, heat: 70, instructor: "in-4", age: 74, tags: ["java", "oop"], skills: ["Syntax & JVM", "OOP in Java", "Collections", "Streams", "Exceptions", "Maven", "JUnit"], modules: [M("Java basics", "JVM, JDK & your first class", "Types, arrays & control flow", "Objects & classes"), M("OOP & APIs", "Inheritance & interfaces", "Collections framework", "Streams & lambdas"), M("Real Java", "Exceptions & logging", "Maven & JUnit", "Capstone: console banking app")] }),
   mk({ id: "cpp", title: "C++ Programming", code: "SE250", cat: "se", level: "Intermediate", price: 69, rating: 4.6, rc: 1110, students: 8900, hours: 11, heat: 65, instructor: "in-4", age: 71, tags: ["c++", "memory", "systems"], skills: ["Pointers & references", "Memory management", "OOP in C++", "STL", "Templates", "RAII & smart pointers"], modules: [M("Close to the metal", "Pointers, references & the stack", "Manual memory & leaks", "RAII & smart pointers"), M("Modern C++", "The STL in practice", "Templates & generics", "Capstone: build a small engine loop")] }),
 ];
+
+/* ---------------- verified YouTube attachments ----------------
+   Only real, well-known video IDs are seeded, with the factual
+   channel that owns each video. Everything else stays without a
+   video until an admin attaches + verifies one via the YouTube
+   manager (oEmbed / Data API). We never invent channel names.   */
+
+const YT_SEED: Record<string, { yt: string; ch: string; ins?: string }> = {
+  "python-m0-l0": { yt: "rfscVS0vtbw", ch: "freeCodeCamp.org", ins: "in-9" },
+  "js-m0-l0": { yt: "W6NZfCO5SIk", ch: "Programming with Mosh" },
+  "htmlcss-m0-l0": { yt: "UB1O30fR-EE", ch: "freeCodeCamp.org", ins: "in-9" },
+  "react-m0-l0": { yt: "bMknfKXIFA8", ch: "freeCodeCamp.org", ins: "in-9" },
+  "nextjs-m0-l0": { yt: "wm5gMKuwSYk", ch: "freeCodeCamp.org", ins: "in-9" },
+  "node-m0-l0": { yt: "Oe421EPjeBE", ch: "freeCodeCamp.org", ins: "in-9" },
+  "ts-m0-l0": { yt: "30LWjhZzg50", ch: "freeCodeCamp.org", ins: "in-9" },
+  "sql-m0-l0": { yt: "HXV3zeQKqGY", ch: "freeCodeCamp.org", ins: "in-9" },
+  "mongodb-m0-l0": { yt: "-56x56UppqQ", ch: "freeCodeCamp.org", ins: "in-9" },
+  "excel-da-m0-l0": { yt: "rwbho0CgEAE", ch: "freeCodeCamp.org", ins: "in-9" },
+  "powerbi-m0-l0": { yt: "AGrl-H87PAA", ch: "freeCodeCamp.org", ins: "in-9" },
+  "py-ds-m0-l0": { yt: "r-uOLxNrNk8", ch: "freeCodeCamp.org", ins: "in-9" },
+  "stats-m0-l0": { yt: "xxpc-HPKN28", ch: "freeCodeCamp.org", ins: "in-9" },
+  "aws-m0-l0": { yt: "SOTamWNgDKc", ch: "freeCodeCamp.org", ins: "in-9" },
+  "azure-m0-l0": { yt: "NKEFWyqJ5XA", ch: "freeCodeCamp.org", ins: "in-9" },
+  "docker-k8s-m0-l0": { yt: "fqMOX6JJhGo", ch: "freeCodeCamp.org", ins: "in-9" },
+  "eth-hacking-m0-l0": { yt: "3Kq1MIfTWCE", ch: "freeCodeCamp.org", ins: "in-9" },
+  "flutter-m0-l0": { yt: "x0uinJvhNxI", ch: "freeCodeCamp.org", ins: "in-9" },
+  "dsa-m0-l0": { yt: "B31LgI4Y4DQ", ch: "freeCodeCamp.org", ins: "in-9" },
+  "java-m0-l0": { yt: "A74TOX803D0", ch: "freeCodeCamp.org", ins: "in-9" },
+  "cpp-m0-l0": { yt: "vLnPwxZdW4Y", ch: "freeCodeCamp.org", ins: "in-9" },
+  "dl-m0-l0": { yt: "aircAruvnKk", ch: "3Blue1Brown", ins: "in-10" },
+};
+
+for (const c of CATALOG) {
+  c.modules.forEach((m) =>
+    m.lessons.forEach((l) => {
+      const seed = YT_SEED[l.id];
+      if (seed) {
+        l.yt = seed.yt;
+        l.ytCh = seed.ch;
+        l.transcript = l.transcript ?? `This lesson is taught through the official YouTube video by ${seed.ch}, embedded in the course player.\n\nIn this opening lesson of ${c.title}, we build the mental map for the whole course: what ${c.title.toLowerCase()} solves, the core vocabulary, and a complete worked example end-to-end.\n\nKey takeaways: the building blocks and how they connect, the most common beginner mistakes and their fixes, and a preview of the capstone project you will build by the end of the course.\n\nUse the AI tutor below the video to summarize this lesson, generate notes, quiz yourself, or turn it into flashcards.`;
+        if (seed.ins) c.instructorId = seed.ins;
+      }
+    })
+  );
+}
 
 export const courseById = (id: string): CatalogCourse | undefined => CATALOG.find((c) => c.id === id);
 export const lessonCount = (c: CatalogCourse): number => c.modules.reduce((a, m) => a + m.lessons.length, 0);

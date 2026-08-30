@@ -264,4 +264,70 @@ export function seedReviews(courseId: string, seedNames: [string, number, string
   });
 }
 
-export { flatLessons };
+/* ============================================================
+   Media layer — YouTube video metadata (admin-managed),
+   watchlists, course playlists and instructor channel info.
+   ============================================================ */
+
+import type { VideoMeta } from "./youtube";
+import type { Lesson } from "./catalog";
+
+export interface LessonVideo extends VideoMeta { lessonId: string; courseId: string; order: number; disabled?: boolean }
+
+interface MediaState {
+  videos: Record<string, LessonVideo>; // keyed by lessonId — overrides/extends the catalog seed
+  watchlist: { userId: string; courseId: string; at: string }[];
+  playlists: Record<string, string>; // courseId → YouTube playlist ID
+  instructorMeta: Record<string, { channel?: string; channelUrl?: string; bio?: string }>;
+  attachVideo: (courseId: string, lessonId: string, meta: VideoMeta, order: number) => void;
+  updateVideo: (lessonId: string, patch: Partial<LessonVideo>) => void;
+  detachVideo: (lessonId: string) => void;
+  toggleWatchlist: (courseId: string) => void;
+  setPlaylist: (courseId: string, playlistId: string) => void;
+  setInstructorMeta: (instructorId: string, patch: { channel?: string; channelUrl?: string; bio?: string }) => void;
+}
+
+export const useMedia = create<MediaState>()(
+  persist(
+    (set) => ({
+      videos: {},
+      watchlist: [],
+      playlists: {},
+      instructorMeta: {},
+      attachVideo: (courseId, lessonId, meta, order) =>
+        set((s) => ({ videos: { ...s.videos, [lessonId]: { ...meta, lessonId, courseId, order } } })),
+      updateVideo: (lessonId, patch) =>
+        set((s) => (s.videos[lessonId] ? { videos: { ...s.videos, [lessonId]: { ...s.videos[lessonId], ...patch } } } : s)),
+      detachVideo: (lessonId) =>
+        set((s) => {
+          const { [lessonId]: _removed, ...rest } = s.videos;
+          void _removed;
+          return { videos: rest };
+        }),
+      toggleWatchlist: (courseId) => {
+        const userId = myUserId();
+        set((s) => {
+          const has = s.watchlist.some((w) => w.userId === userId && w.courseId === courseId);
+          return { watchlist: has ? s.watchlist.filter((w) => !(w.userId === userId && w.courseId === courseId)) : [{ userId, courseId, at: new Date().toISOString() }, ...s.watchlist] };
+        });
+      },
+      setPlaylist: (courseId, playlistId) => set((s) => ({ playlists: { ...s.playlists, [courseId]: playlistId } })),
+      setInstructorMeta: (instructorId, patch) =>
+        set((s) => ({ instructorMeta: { ...s.instructorMeta, [instructorId]: { ...s.instructorMeta[instructorId], ...patch } } })),
+    }),
+    { name: "aishub-media", version: 1, storage: createJSONStorage(() => localStorage) }
+  )
+);
+
+/** Resolve the effective video for a lesson: admin-attached metadata wins over the catalog seed. */
+export function resolveVideo(videos: Record<string, LessonVideo>, courseId: string, lesson: Lesson): LessonVideo | null {
+  const override = videos[lesson.id];
+  if (override) return override.disabled ? null : override;
+  if (lesson.yt) {
+    return {
+      videoId: lesson.yt, title: lesson.title, channel: lesson.ytCh ?? "YouTube", channelUrl: lesson.ytCh === "freeCodeCamp.org" ? "https://www.youtube.com/@freecodecamp" : lesson.ytCh === "3Blue1Brown" ? "https://www.youtube.com/@3blue1brown" : undefined,
+      thumbnail: `https://i.ytimg.com/vi/${lesson.yt}/hqdefault.jpg`, durationSec: null, status: "active", lessonId: lesson.id, courseId, order: 0,
+    };
+  }
+  return null;
+}
