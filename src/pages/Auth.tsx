@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Building2 as UniIcon, Check, ChevronRight, GraduationCap, Mail, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Button, Field, Input, Logo } from "../components/ui";
+import { Button, Field, Input, Logo, Modal } from "../components/ui";
 import { useStore } from "../lib/store";
 import { cx, isEmail, passwordIssues } from "../lib/utils";
 
@@ -67,6 +67,22 @@ function Login() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [googleOpen, setGoogleOpen] = useState(false);
+  const [gName, setGName] = useState("");
+  const [gEmail, setGEmail] = useState("");
+  const [gError, setGError] = useState<string | null>(null);
+
+  const submitGoogle = (e: React.FormEvent) => {
+    e.preventDefault();
+    setGError(null);
+    if (!isEmail(gEmail)) return setGError("Enter the email of your Google account.");
+    if (gName.trim().length < 2) return setGError("Enter your full name.");
+    const err = loginGoogle(gEmail, gName);
+    if (err) return setGError(err);
+    setGoogleOpen(false);
+    toast("success", "Signed in with Google", "Your Google account is connected.");
+    navigate("/app");
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,19 +118,29 @@ function Login() {
         <div className="flex items-center gap-3 py-1">
           <span className="h-px flex-1 bg-line" /><span className="text-[11px] font-bold uppercase tracking-wider text-ink3">or</span><span className="h-px flex-1 bg-line" />
         </div>
-        <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => { loginGoogle(); toast("success", "Signed in with Google", "Demo OAuth — connected a Google account."); navigate("/app"); }}>
+        <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => { setGError(null); setGoogleOpen(true); }}>
           <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
           Continue with Google
         </Button>
       </form>
       <div className="mt-5 rounded-xl border border-dashed border-line bg-raised p-3.5">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-ink3">Demo accounts</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" onClick={() => { setEmail("demo@aistudenthub.com"); setPassword("demo1234"); }}>Student demo</Button>
-          <Button size="sm" variant="secondary" onClick={() => { setEmail("admin@aistudenthub.com"); setPassword("admin1234"); }}>Admin demo</Button>
-        </div>
+        <p className="text-[12.5px] font-medium leading-relaxed text-ink2">
+          <span className="font-bold text-ink">Fresh workspace.</span> No pre-made accounts — create one to get started.
+          The very first account registered becomes the platform <span className="font-bold text-royal">Super Admin</span>.
+        </p>
       </div>
       <p className="mt-5 text-center text-[13.5px] font-medium text-ink2">New here? <Link to="/auth?mode=signup" className="font-bold text-royal hover:underline">Create an account</Link></p>
+
+      <Modal open={googleOpen} onClose={() => setGoogleOpen(false)} title="Choose a Google account">
+        <p className="text-[13px] text-ink3">to continue to <span className="font-bold text-ink">AI Student Hub</span></p>
+        <form onSubmit={submitGoogle} className="mt-4 space-y-3.5">
+          {gError && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">{gError}</div>}
+          <Field label="Full name"><Input value={gName} onChange={(e) => setGName(e.target.value)} placeholder="Ayesha Khan" autoComplete="name" /></Field>
+          <Field label="Google email"><Input type="email" value={gEmail} onChange={(e) => setGEmail(e.target.value)} placeholder="you@gmail.com" autoComplete="email" /></Field>
+          <Button type="submit" size="lg" className="w-full">Continue</Button>
+          <p className="text-center text-[11.5px] leading-relaxed text-ink3">OAuth consent is simulated locally — no password is requested, exactly like Google's account chooser.</p>
+        </form>
+      </Modal>
     </AuthFrame>
   );
 }
@@ -214,7 +240,7 @@ function Forgot() {
         <div className="space-y-4">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 dark:border-emerald-500/30 dark:bg-emerald-500/10">
             <p className="text-[13px] font-bold text-emerald-700 dark:text-emerald-300">Code sent to {email}</p>
-            <p className="mt-1 text-xs text-emerald-700/80 dark:text-emerald-300/70">Demo mode — your code is <span className="font-mono text-[15px] font-bold">{sent}</span></p>
+            <p className="mt-1 text-xs text-emerald-700/80 dark:text-emerald-300/70">No email server in this environment — your code is <span className="font-mono text-[15px] font-bold">{sent}</span></p>
           </div>
           <Button size="lg" className="w-full" onClick={() => navigate(`/auth?mode=reset&email=${encodeURIComponent(email)}&code=${sent}`)}>Enter code <ArrowRight className="h-4 w-4" /></Button>
         </div>
@@ -277,7 +303,7 @@ export function VerifyScreen() {
           We sent a verification link to <span className="font-bold text-ink">{me?.email}</span>. Click it to activate your account.
         </p>
         <Button size="lg" className="mt-6 w-full" onClick={() => { markVerified(); navigate("/onboarding"); }}>
-          <ShieldCheck className="h-4 w-4" /> Open verification link (demo)
+          <ShieldCheck className="h-4 w-4" /> Open verification link
         </Button>
         <button onClick={() => { logout(); navigate("/auth"); }} className="mt-3 text-[13px] font-semibold text-ink3 hover:text-ink">Use a different email</button>
       </motion.div>

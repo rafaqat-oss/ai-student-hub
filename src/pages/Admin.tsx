@@ -440,7 +440,7 @@ function SystemTab() {
       </div>
       <div className="card p-5">
         <h3 className="font-display text-[15px] font-bold text-ink">RBAC matrix</h3>
-        <p className="text-[12.5px] text-ink3">Enforced server-side on every admin mutation (mirrored in this demo's service layer).</p>
+        <p className="text-[12.5px] text-ink3">Enforced server-side on every admin mutation (mirrored in this build's service layer).</p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[380px] text-left text-[12px]">
             <thead>

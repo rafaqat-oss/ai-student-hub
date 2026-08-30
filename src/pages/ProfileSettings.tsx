@@ -200,9 +200,9 @@ export function SettingsPage() {
                   )}
                 </div>
               </SettingsCard>
-              <SettingsCard title="Demo data" body="Restore the original sample workspace. Your account stays.">
-                <Button variant="outline" onClick={() => { s.resetDemo(); }}>
-                  <RotateCcw className="h-4 w-4" /> Reset demo data
+              <SettingsCard title="Danger zone" body="Wipe every course, note, quiz, card, plan and conversation in this workspace. Your account stays.">
+                <Button variant="outline" onClick={() => setResetOpen(true)}>
+                  <RotateCcw className="h-4 w-4" /> Reset workspace
                 </Button>
               </SettingsCard>
               <SettingsCard title="Danger zone" body="Log out of this device.">
@@ -291,7 +291,7 @@ export function SettingsPage() {
           )}
         </div>
       </div>
-      <ConfirmModal open={resetOpen} onClose={() => setResetOpen(false)} title="Reset demo data?" body="All sample records will be restored to their original state." onConfirm={() => s.resetDemo()} />
+      <ConfirmModal open={resetOpen} onClose={() => setResetOpen(false)} title="Reset workspace?" body="All courses, notes, quizzes, flashcards, plans and conversations will be permanently deleted. Your account stays." onConfirm={() => s.resetDemo()} />
     </div>
   );
 }
