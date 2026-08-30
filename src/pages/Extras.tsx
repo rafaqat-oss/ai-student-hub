@@ -9,6 +9,7 @@ import { BADGES, instructorById, LEADERBOARD_PERSONAS, type CatalogCourse } from
 import { hashCode } from "../lib/utils";
 import { useMe } from "../lib/store";
 import { cx, fmtDate } from "../lib/utils";
+import { CertSeal } from "../components/brand";
 import { Badge, Button, Logo } from "../components/ui";
 import { useVisibleCatalog } from "./Academy";
 
@@ -50,15 +51,17 @@ function FakeQR({ value }: { value: string }) {
   );
 }
 
-function CertificateCard({ cert, course }: { cert: { id: string; certNo: string; studentName: string; courseTitle: string; instructor: string; issuedAt: string; score: number }; course?: CatalogCourse }) {
+export function CertificateCard({ cert, course }: { cert: { id: string; certNo: string; studentName: string; courseTitle: string; instructor: string; issuedAt: string; score: number }; course?: CatalogCourse }) {
   const ins = instructorById(cert.instructor);
   return (
-    <div className="overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl">
+    <div className="rounded-2xl bg-gradient-to-br from-[#F7D479] via-[#D9A72E] to-[#8A6A1B] p-[3px] shadow-2xl">
+      <div className="overflow-hidden rounded-[13px] bg-white text-slate-900">
       <div className="grad-primary flex items-center justify-between px-7 py-4">
         <Logo size={30} light />
         <span className="font-display text-[13px] font-bold tracking-[0.2em] text-white/90">AI STUDENT HUB ACADEMY</span>
       </div>
-      <div className="relative px-7 py-9 text-center sm:px-12">
+      <div className="-mt-12 flex justify-center"><CertSeal id={`seal-${cert.id}`} size={108} className="drop-shadow-xl" /></div>
+      <div className="relative px-7 pb-9 pt-3 text-center sm:px-12">
         <div className="pointer-events-none absolute inset-4 rounded-xl border-2 border-dashed border-indigo-200" />
         <p className="text-[12px] font-bold uppercase tracking-[0.28em] text-slate-500">Certificate of Completion</p>
         <p className="mt-6 text-[13px] font-medium text-slate-500">This certifies that</p>
@@ -87,6 +90,7 @@ function CertificateCard({ cert, course }: { cert: { id: string; certNo: string;
             <p className="mt-1 max-w-[210px] text-[10.5px] leading-snug text-slate-400">Verify at AI Student Hub → Certificate verification using this ID.</p>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

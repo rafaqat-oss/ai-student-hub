@@ -281,10 +281,19 @@ export function Logo({ size = 34, withText = true, light = false }: { size?: num
           </linearGradient>
         </defs>
         <rect width="64" height="64" rx="15" fill="url(#logoGrad)" />
-        <path d="M32 13 13 22.5l19 9.5 19-9.5z" fill="#fff" opacity="0.95" />
-        <path d="M21 29v8.5c0 4 5 7.5 11 7.5s11-3.5 11-7.5V29l-11 5.5z" fill="#fff" opacity="0.72" />
-        <circle cx="47.5" cy="41" r="2.6" fill="#fff" />
-        <path d="M47.5 33.5v3.4M47.5 45.1v3.4M41.7 41h3.4M50 41h3.4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+        {/* open book */}
+        <path d="M13 40.5c6.3-3 12.7-3 19 0 6.3-3 12.7-3 19 0v10.5c-6.3-3-12.7-3-19 0-6.3-3-12.7-3-19 0z" fill="#fff" opacity="0.95" />
+        <path d="M32 40.5V51" stroke="#4338CA" strokeWidth="1.4" />
+        {/* graduation cap */}
+        <path d="M32 11 14.5 19.5 32 28l17.5-8.5z" fill="#fff" />
+        <path d="M23 25.5v6c0 3 4 5.5 9 5.5s9-2.5 9-5.5v-6L32 30z" fill="#fff" opacity="0.72" />
+        <path d="M49 21.5v7" stroke="#F2CE6B" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="49" cy="30.5" r="1.9" fill="#F2CE6B" />
+        {/* neural spark */}
+        <path d="M15.5 30.5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#4FD1E8" />
+        <circle cx="45" cy="41" r="1.7" fill="#4FD1E8" />
+        <circle cx="50" cy="37" r="1.3" fill="#4FD1E8" />
+        <path d="M45 41l5-4" stroke="#4FD1E8" strokeWidth="1.1" strokeLinecap="round" />
       </svg>
       {withText && (
         <span className={cx("font-display font-bold tracking-tight", light ? "text-white" : "text-ink")} style={{ fontSize: size * 0.5 }}>

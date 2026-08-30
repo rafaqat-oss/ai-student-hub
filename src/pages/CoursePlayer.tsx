@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft, ArrowRight, Award, BookOpen, Check, CheckCircle2, ChevronDown, Circle, Clock, Download, FileText,
-  ListChecks, Lock, Maximize2, MessageSquare, Pause, Play, RotateCcw, Send, SkipBack, SkipForward, Sparkles, Star, StickyNote, Trophy, Volume2, VolumeX,
+  ListChecks, Lock, Maximize2, MessageSquare, Pause, Play, RotateCcw, Send, SkipBack, SkipForward, Sparkles, Star, StickyNote, Trophy, Volume2, VolumeX, Zap,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -126,6 +126,7 @@ export default function CoursePlayer() {
   const [note, setNote] = useState("");
   const [quiz, setQuiz] = useState<{ title: string; questions: CQ[]; kind: "lesson" | "module" | "final"; id: string } | null>(null);
   const [certId, setCertId] = useState<string | null>(null);
+  const [xpPop, setXpPop] = useState(false);
   const [curriculumOpen, setCurriculumOpen] = useState(true);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -180,6 +181,8 @@ export default function CoursePlayer() {
       const fresh = academy.completeLesson(course.id, current.lesson.id, course.title);
       if (fresh) {
         setPlaying(false);
+        setXpPop(true);
+        setTimeout(() => setXpPop(false), 1700);
         s.toast("success", "Lesson completed · +10 XP", current.lesson.title);
       }
     }
@@ -363,6 +366,15 @@ export default function CoursePlayer() {
                   ))}
                 </div>
               </div>
+              <AnimatePresence>
+                {xpPop && (
+                  <motion.span initial={{ opacity: 0, y: 14, scale: 0.7 }} animate={{ opacity: 1, y: -22, scale: 1.08 }} exit={{ opacity: 0, y: -44 }}
+                    transition={{ duration: 0.7, ease: "easeOut" }}
+                    className="pointer-events-none absolute right-4 top-6 z-30 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1.5 font-display text-[13px] font-bold text-slate-900 shadow-[0_10px_30px_-8px_rgba(251,191,36,0.8)]">
+                    <Zap className="h-3.5 w-3.5" /> +10 XP
+                  </motion.span>
+                )}
+              </AnimatePresence>
               {!playing && pct < 100 && (
                 <button onClick={() => setPlaying(true)} aria-label="Play lesson"
                   className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors hover:bg-black/15">
