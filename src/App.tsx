@@ -17,8 +17,13 @@ const AssignmentsPage = lazy(() => import("./pages/Assignments"));
 const CoursesPage = lazy(() => import("./pages/Courses"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const Admin = lazy(() => import("./pages/Admin"));
+const AcademyHome = lazy(() => import("./pages/Academy"));
+const CourseDetail = lazy(() => import("./pages/CourseDetail"));
+const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
+const AdminAcademyTab = lazy(() => import("./pages/AdminAcademy"));
 import { HistoryPage, ProfilePage, SettingsPage } from "./pages/ProfileSettings";
 import AuthPage, { Onboarding, VerifyScreen } from "./pages/Auth";
+import { AchievementsPage, CertificateViewPage, LeaderboardPage, VerifyCertificatePage } from "./pages/Extras";
 
 /* ---------------- error boundary ---------------- */
 
@@ -162,16 +167,24 @@ export default function App() {
                 <Route path="flashcards" element={<Suspense fallback={<PageLoader />}><FlashcardsPage /></Suspense>} />
                 <Route path="planner" element={<Suspense fallback={<PageLoader />}><Planner /></Suspense>} />
                 <Route path="assignments" element={<Suspense fallback={<PageLoader />}><AssignmentsPage /></Suspense>} />
-                <Route path="courses" element={<Suspense fallback={<PageLoader />}><CoursesPage /></Suspense>} />
-                <Route path="courses/:courseId" element={<Suspense fallback={<PageLoader />}><CoursesPage /></Suspense>} />
+                <Route path="my-courses" element={<Suspense fallback={<PageLoader />}><CoursesPage /></Suspense>} />
+                <Route path="my-courses/:courseId" element={<Suspense fallback={<PageLoader />}><CoursesPage /></Suspense>} />
+                <Route path="courses" element={<Suspense fallback={<PageLoader />}><AcademyHome /></Suspense>} />
+                <Route path="courses/:courseId" element={<Suspense fallback={<PageLoader />}><CourseDetail /></Suspense>} />
+                <Route path="courses/:courseId/learn" element={<Suspense fallback={<PageLoader />}><CoursePlayer /></Suspense>} />
+                <Route path="achievements" element={<Suspense fallback={<PageLoader />}><AchievementsPage /></Suspense>} />
+                <Route path="leaderboard" element={<Suspense fallback={<PageLoader />}><LeaderboardPage /></Suspense>} />
                 <Route path="analytics" element={<Suspense fallback={<PageLoader />}><Analytics /></Suspense>} />
                 <Route path="history" element={<Suspense fallback={<PageLoader />}><HistoryPage /></Suspense>} />
                 <Route path="profile" element={<Suspense fallback={<PageLoader />}><ProfilePage /></Suspense>} />
                 <Route path="settings" element={<Suspense fallback={<PageLoader />}><SettingsPage /></Suspense>} />
                 <Route path="admin" element={<Suspense fallback={<PageLoader />}><Admin /></Suspense>} />
+                <Route path="admin/academy" element={<Suspense fallback={<PageLoader />}><AdminAcademyTab /></Suspense>} />
                 <Route path="admin/:tab" element={<Suspense fallback={<PageLoader />}><Admin /></Suspense>} />
                 <Route path="*" element={<NotFound />} />
               </Route>
+              <Route path="/certificate/:certId" element={<CertificateViewPage />} />
+              <Route path="/verify-certificate" element={<VerifyCertificatePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

@@ -42,7 +42,7 @@ function CourseGrid() {
             const avg = attempts.length ? Math.round(attempts.reduce((x, y) => x + y.percent, 0) / attempts.length) : null;
             return (
               <motion.div key={c.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -4 }}
-                className="card group cursor-pointer overflow-hidden transition-shadow hover:shadow-xl" onClick={() => navigate(`/app/courses/${c.id}`)}>
+                className="card group cursor-pointer overflow-hidden transition-shadow hover:shadow-xl" onClick={() => navigate(`/app/my-courses/${c.id}`)}>
                 <div className="h-2" style={{ background: c.color }} />
                 <div className="p-5">
                   <div className="flex items-start justify-between">
@@ -152,7 +152,7 @@ function CourseDetail({ courseId }: { courseId: string }) {
 
   if (!course) {
     return <EmptyState icon={<BookOpen className="h-6 w-6" />} title="Course not found" body="It may have been deleted."
-      action={<Link to="/app/courses"><Button variant="outline">Back to courses</Button></Link>} />;
+      action={<Link to="/app/my-courses"><Button variant="outline">Back to courses</Button></Link>} />;
   }
 
   const Icon = COURSE_ICONS[course.icon] ?? BookOpen;
@@ -161,7 +161,7 @@ function CourseDetail({ courseId }: { courseId: string }) {
 
   return (
     <div>
-      <button onClick={() => navigate("/app/courses")} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-ink3 transition-colors hover:text-royal">
+      <button onClick={() => navigate("/app/my-courses")} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-ink3 transition-colors hover:text-royal">
         <ArrowLeft className="h-4 w-4" /> All courses
       </button>
       <div className="card overflow-hidden">

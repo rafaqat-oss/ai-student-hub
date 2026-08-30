@@ -180,13 +180,13 @@ export default function Dashboard() {
 
         {/* continue learning + recent notes */}
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="card p-5">
-          <SectionHead title="Continue learning" to="/app/courses" count={stats.courses.length} />
+          <SectionHead title="Continue learning" to="/app/my-courses" count={stats.courses.length} />
           <div className="mt-3 space-y-2">
             {stats.courses.slice(0, 3).map((c) => {
               const courseTasks = s.tasks.filter((t) => t.courseId === c.id);
               const donePct = courseTasks.length ? (courseTasks.filter((t) => t.done).length / courseTasks.length) * 100 : 0;
               return (
-                <button key={c.id} onClick={() => navigate(`/app/courses/${c.id}`)} className="w-full rounded-xl border border-linesoft p-3 text-left transition-colors hover:border-royal/30 hover:bg-raised">
+                <button key={c.id} onClick={() => navigate(`/app/my-courses/${c.id}`)} className="w-full rounded-xl border border-linesoft p-3 text-left transition-colors hover:border-royal/30 hover:bg-raised">
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold text-white" style={{ background: c.color }}>{c.code.slice(0, 2)}</span>
                     <span className="min-w-0 flex-1">
@@ -202,7 +202,7 @@ export default function Dashboard() {
             {stats.courses.length === 0 && (
               <div className="py-4 text-center">
                 <p className="text-[13px] text-ink3">No courses yet.</p>
-                <Button size="sm" variant="secondary" className="mt-2" onClick={() => navigate("/app/courses")}><Plus className="h-3.5 w-3.5" /> Add a course</Button>
+                <Button size="sm" variant="secondary" className="mt-2" onClick={() => navigate("/app/my-courses")}><Plus className="h-3.5 w-3.5" /> Add a course</Button>
               </div>
             )}
           </div>

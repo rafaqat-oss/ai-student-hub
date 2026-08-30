@@ -1,12 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BarChart3, Bell, BookOpen, CalendarDays, Check, ChevronLeft, ClipboardList, Cpu, Flag,
-  GraduationCap, LayoutDashboard, Layers, ListChecks, LogOut, Menu, MessageSquare, Moon, Monitor, Search, Settings,
-  Shield, SlidersHorizontal, Sparkles, StickyNote, Sun, User, Users, X, Zap,
+  BarChart3, Bell, BookOpen, CalendarDays, Check, ChevronLeft, ClipboardList, Cpu, Flag, FolderKanban,
+  GraduationCap, LayoutDashboard, Layers, ListChecks, LogOut, Medal, Menu, MessageSquare, Moon, Monitor, Search, Settings,
+  Shield, SlidersHorizontal, Sparkles, StickyNote, Sun, Trophy, User, Users, X, Zap,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { aiLimitFor, todayUsageCount, useMe, useSettings, useStore, type Notif } from "../lib/store";
+import { bindAcademyUser } from "../lib/academy";
 import { cx, fmtRelative } from "../lib/utils";
 import { Avatar, Badge, Button, Kbd, Logo } from "./ui";
 
@@ -21,9 +22,12 @@ const NAV = [
   { to: "/app/flashcards", label: "Flashcards", icon: Layers },
   { to: "/app/planner", label: "Study Planner", icon: CalendarDays },
   { to: "/app/assignments", label: "Assignments", icon: ClipboardList },
-  { to: "/app/courses", label: "Courses", icon: BookOpen },
+  { to: "/app/courses", label: "Course Academy", icon: GraduationCap },
+  { to: "/app/my-courses", label: "My Courses", icon: FolderKanban },
   { to: "/app/analytics", label: "Progress", icon: BarChart3 },
   { to: "/app/history", label: "AI Chat History", icon: MessageSquare },
+  { to: "/app/achievements", label: "Achievements", icon: Trophy },
+  { to: "/app/leaderboard", label: "Leaderboard", icon: Medal },
   { to: "/app/profile", label: "Profile", icon: User },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
@@ -32,6 +36,7 @@ const ADMIN_NAV = [
   { to: "/app/admin", label: "Admin Dashboard", icon: Shield, end: true },
   { to: "/app/admin/users", label: "Users", icon: Users },
   { to: "/app/admin/courses", label: "Courses", icon: BookOpen },
+  { to: "/app/admin/academy", label: "Academy Manager", icon: GraduationCap },
   { to: "/app/admin/content", label: "Content & Reports", icon: Flag },
   { to: "/app/admin/ai-usage", label: "AI Usage", icon: Cpu },
   { to: "/app/admin/settings", label: "System Settings", icon: SlidersHorizontal },
@@ -40,9 +45,10 @@ const ADMIN_NAV = [
 const TITLES: Record<string, string> = {
   "/app": "Dashboard", "/app/assistant": "AI Study Assistant", "/app/homework": "Homework Helper", "/app/quiz": "Quiz Generator",
   "/app/notes": "Notes", "/app/flashcards": "Flashcards", "/app/planner": "Study Planner", "/app/assignments": "Assignments",
-  "/app/courses": "Courses", "/app/analytics": "Progress Analytics", "/app/history": "AI Chat History", "/app/profile": "Profile",
+  "/app/courses": "Course Academy", "/app/my-courses": "My Courses", "/app/analytics": "Progress Analytics", "/app/history": "AI Chat History",
+  "/app/achievements": "Achievements", "/app/leaderboard": "Leaderboard", "/app/profile": "Profile",
   "/app/settings": "Settings", "/app/admin": "Admin Dashboard", "/app/admin/users": "Manage Users", "/app/admin/courses": "Manage Courses",
-  "/app/admin/content": "Content & Reports", "/app/admin/ai-usage": "AI Usage", "/app/admin/settings": "System Settings",
+  "/app/admin/academy": "Academy Manager", "/app/admin/content": "Content & Reports", "/app/admin/ai-usage": "AI Usage", "/app/admin/settings": "System Settings",
 };
 
 function useTitle(path: string): string {
@@ -239,7 +245,11 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
     push("Add assignment", "Action", ClipboardList, "/app/assignments?new=1");
     push("Review flashcards", "Action", Layers, "/app/flashcards");
     push("Toggle dark mode", "Action", Moon, "#theme");
-    s.courses.filter((c) => c.userId === meId).forEach((c) => push(c.name, `Course · ${c.code}`, BookOpen, `/app/courses/${c.id}`));
+    s.courses.filter((c) => c.userId === meId).forEach((c) => push(c.name, `My course · ${c.code}`, FolderKanban, `/app/my-courses/${c.id}`));
+    push("Course Academy", "Browse & enroll", GraduationCap, "/app/courses");
+    push("Achievements & badges", "Gamification", Trophy, "/app/achievements");
+    push("Leaderboard", "Community rankings", Medal, "/app/leaderboard");
+    push("Verify a certificate", "Public lookup", Shield, "/verify-certificate");
     s.notes.filter((n) => n.userId === meId).forEach((n) => push(n.title, "Note", StickyNote, "/app/notes"));
     s.assignments.filter((a) => a.userId === meId).forEach((a) => push(a.title, "Assignment", ClipboardList, "/app/assignments"));
     s.quizzes.filter((x) => x.userId === meId).forEach((x) => push(x.title, "Quiz", ListChecks, "/app/quiz"));
@@ -419,6 +429,11 @@ export function AppShell() {
   const location = useLocation();
   const title = useTitle(location.pathname);
   useThemeEffect();
+  const me = useMe();
+
+  useEffect(() => {
+    if (me) bindAcademyUser(me.id, me.name);
+  }, [me?.id, me?.name]);
 
   useEffect(() => { setDrawer(false); }, [location.pathname]);
 
