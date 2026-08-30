@@ -93,7 +93,9 @@ const NOTIF_ICON: Record<Notif["kind"], { icon: typeof Bell; cls: string }> = {
 
 function NotifBell() {
   const [open, setOpen] = useState(false);
-  const notifs = useStore((s) => s.notifs.filter((n) => n.userId === s.sessionId));
+  const allNotifs = useStore((s) => s.notifs);
+  const sessionId = useStore((s) => s.sessionId);
+  const notifs = useMemo(() => allNotifs.filter((n) => n.userId === sessionId), [allNotifs, sessionId]);
   const markNotifRead = useStore((s) => s.markNotifRead);
   const markAll = useStore((s) => s.markAllNotifsRead);
   const remove = useStore((s) => s.deleteNotif);

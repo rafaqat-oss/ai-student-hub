@@ -27,6 +27,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   static getDerivedStateFromError(error: Error) {
     return { error };
   }
+  componentDidCatch(error: Error, info: { componentStack?: string }) {
+    console.error("[AI Student Hub] Uncaught error:", error, info.componentStack);
+  }
   render() {
     if (this.state.error) {
       return (
@@ -36,9 +39,13 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
           <p className="mt-2 max-w-md text-sm leading-relaxed text-ink3">
             An unexpected error interrupted the app. Your data is safe — reload to pick up right where you left off.
           </p>
-          <div className="mt-6 flex gap-2">
+          <code className="mt-4 max-w-lg break-words rounded-xl border border-line bg-raised px-4 py-2.5 font-mono text-[11.5px] text-rose-600 dark:text-rose-400">
+            {this.state.error.message}
+          </code>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button onClick={() => window.location.reload()}>Reload app</Button>
             <Button variant="outline" onClick={() => { this.setState({ error: null }); window.location.hash = "#/"; }}>Go home</Button>
+            <Button variant="ghost" onClick={() => { localStorage.removeItem("aishub-store"); window.location.reload(); }}>Reset local data</Button>
           </div>
         </div>
       );
