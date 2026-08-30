@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BarChart3, Bell, BookOpen, CalendarDays, Check, ChevronLeft, ClipboardList, Cpu, Flag, FolderKanban,
+  ArrowLeft, BarChart3, Bell, BookOpen, CalendarDays, Check, ChevronLeft, ClipboardList, Cpu, Flag, FolderKanban,
   GraduationCap, LayoutDashboard, Layers, ListChecks, LogOut, Medal, Menu, MessageSquare, Moon, Monitor, Search, Settings,
   Shield, SlidersHorizontal, Sparkles, StickyNote, Sun, Trophy, User, Users, X, Zap,
 } from "lucide-react";
@@ -10,6 +10,8 @@ import { aiLimitFor, todayUsageCount, useMe, useSettings, useStore, type Notif }
 import { bindAcademyUser } from "../lib/academy";
 import { cx, fmtRelative } from "../lib/utils";
 import { Avatar, Badge, Button, Kbd, Logo } from "./ui";
+import { registerCatalog } from "../lib/academy";
+import { useVisibleCatalog } from "../pages/Academy";
 
 /* ---------------- navigation model ---------------- */
 
@@ -427,13 +429,16 @@ export function AppShell() {
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const title = useTitle(location.pathname);
   useThemeEffect();
   const me = useMe();
+  const visibleCourses = useVisibleCatalog();
 
   useEffect(() => {
     if (me) bindAcademyUser(me.id, me.name);
-  }, [me?.id, me?.name]);
+    registerCatalog(visibleCourses);
+  }, [me?.id, me?.name, visibleCourses]);
 
   useEffect(() => { setDrawer(false); }, [location.pathname]);
 
@@ -448,7 +453,10 @@ export function AppShell() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const bottomNav = [NAV[0], NAV[1], NAV[3], NAV[4]];
+  const BOTTOM_LABELS: Record<string, string> = { "/app": "Home", "/app/courses": "Courses", "/app/assistant": "AI", "/app/planner": "Planner", "/app/profile": "Profile" };
+  const bottomNav = ["/app", "/app/courses", "/app/assistant", "/app/planner", "/app/profile"]
+    .map((to) => NAV.find((n) => n.to === to))
+    .filter((n): n is (typeof NAV)[number] => Boolean(n));
 
   return (
     <div className="flex min-h-screen bg-canvas">
@@ -471,6 +479,12 @@ export function AppShell() {
           <button onClick={() => setDrawer(true)} aria-label="Open menu" className="rounded-[10px] border border-line bg-surface p-2 text-ink2 lg:hidden">
             <Menu className="h-4 w-4" />
           </button>
+          {location.pathname !== "/app" && (
+            <button onClick={() => (window.history.length > 2 ? navigate(-1) : navigate("/app"))} aria-label="Go back"
+              className="rounded-[10px] border border-line bg-surface p-2 text-ink2 transition-colors hover:border-royal/40 hover:bg-royalsoft hover:text-royal">
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+          )}
           <h1 className="min-w-0 flex-1 truncate font-display text-[16px] font-bold tracking-tight text-ink">{title}</h1>
           <button onClick={() => setPalette(true)}
             className="hidden h-9 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-[13px] font-medium text-ink3 transition-colors hover:bg-raised hover:text-ink2 md:flex">
@@ -496,15 +510,11 @@ export function AppShell() {
               {({ isActive }) => (
                 <>
                   <span className={cx("rounded-lg p-1 transition-colors", isActive && "bg-royalsoft")}><item.icon className="h-[18px] w-[18px]" /></span>
-                  {item.label.split(" ")[0]}
+                  {BOTTOM_LABELS[item.to] ?? item.label.split(" ")[0]}
                 </>
               )}
             </NavLink>
           ))}
-          <button onClick={() => setDrawer(true)} className="flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-semibold text-ink3">
-            <span className="rounded-lg p-1"><Menu className="h-[18px] w-[18px]" /></span>
-            More
-          </button>
         </nav>
       </div>
 

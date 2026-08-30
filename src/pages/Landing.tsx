@@ -54,13 +54,13 @@ function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const links = [
-    { label: "Features", id: "features" },
+    { label: "Home", id: "top" },
     { label: "Courses", id: "trending" },
     { label: "Learning Paths", id: "paths" },
-    { label: "Pricing", id: "pricing" },
-    { label: "FAQ", id: "faq" },
+    { label: "AI Tutor", id: "overview" },
+    { label: "Features", id: "features" },
   ];
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const go = (id: string) => (id === "top" ? window.scrollTo({ top: 0, behavior: "smooth" }) : document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }));
   return (
     <header className={cx("fixed inset-x-0 top-0 z-50 transition-all duration-300", scrolled ? "glass shadow-sm" : "bg-transparent")}>
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-5">
@@ -118,6 +118,7 @@ function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 90]);
   const navigate = useNavigate();
+  const sessionId = useStore((s) => s.sessionId);
   return (
     <section ref={ref} className="ambient relative overflow-hidden pb-16 pt-[112px] sm:pt-[136px]">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(75%_60%_at_50%_35%,black,transparent)]" />
@@ -125,14 +126,13 @@ function Hero() {
         <motion.div variants={fadeUp} initial="hidden" animate="show">
           <motion.span initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }}
             className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[12px] font-bold text-ink2 shadow-sm">
-            <Sparkles className="h-3.5 w-3.5 text-vio" /> AI tutoring · Courses · Quizzes · Certificates
+            <Sparkles className="h-3.5 w-3.5 text-ai" /> Learn. Build. Achieve.
           </motion.span>
-          <h1 className="mt-5 font-display text-[40px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[54px] lg:text-[58px]">
-            Study Smarter.<br />Learn Faster.<br />
-            <span className="text-royal">Achieve More.</span>
+          <h1 className="mt-5 font-display text-[42px] font-bold leading-[1.04] tracking-tight text-ink sm:text-[56px] lg:text-[62px]">
+            Your <span className="text-grad-hero">Smarter</span><br />Way to <span className="text-grad-hero">Learn.</span>
           </h1>
           <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-ink2 sm:text-[17px]">
-            AI Student Hub brings courses, AI tutoring, quizzes, notes, study planning and career learning into one intelligent platform.
+            AI-powered courses, tutoring, quizzes, notes and study tools — built for students who want to learn faster and achieve more.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button size="lg" onClick={() => navigate("/auth?mode=signup")}>
@@ -140,6 +140,9 @@ function Hero() {
             </Button>
             <Button size="lg" variant="outline" onClick={() => document.getElementById("trending")?.scrollIntoView({ behavior: "smooth" })}>
               <Play className="h-4 w-4 text-royal" /> Explore Courses
+            </Button>
+            <Button size="lg" variant="ghost" onClick={() => navigate(sessionId ? "/app/assistant" : "/auth?mode=signup")}>
+              <Bot className="h-4 w-4 text-vio" /> Meet Your AI Tutor
             </Button>
           </div>
           <div className="mt-7 flex items-center gap-5">

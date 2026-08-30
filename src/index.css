@@ -3,33 +3,49 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --c-canvas: #f4f5fb;
+  --c-canvas: #f8fafc;
   --c-surface: #ffffff;
-  --c-raised: #fbfbfe;
-  --c-line: #e6e8f3;
-  --c-linesoft: #eef0f8;
-  --c-ink: #161a33;
-  --c-ink2: #4d5375;
-  --c-ink3: #8b90b0;
-  --c-royal: #4338ca;
+  --c-raised: #fbfcfe;
+  --c-line: #e5e9f4;
+  --c-linesoft: #eef1f9;
+  --c-ink: #131a33;
+  --c-ink2: #4b5374;
+  --c-ink3: #8a91b2;
+  --c-royal: #4f46e5;
   --c-royal-soft: #eef0ff;
   --c-violet: #7c3aed;
-  --c-shadow: 230 45% 20%;
+  --c-ai: #06b6d4;
+  --c-ai-soft: #e4f9fd;
+  --c-blue: #3b82f6;
+  --c-gold: #f59e0b;
+  --c-gold-soft: #fdf1d8;
+  --c-energy: #f97316;
+  --c-creative: #ec4899;
+  --c-success: #10b981;
+  --c-shadow: 228 45% 20%;
 }
 
 .dark {
-  --c-canvas: #0a0d1e;
-  --c-surface: #121631;
-  --c-raised: #181d3e;
-  --c-line: #262c55;
-  --c-linesoft: #1d2348;
-  --c-ink: #eceefb;
-  --c-ink2: #aab0d4;
-  --c-ink3: #6f75a0;
-  --c-royal: #6d62e8;
-  --c-royal-soft: #232a5e;
-  --c-violet: #9d6bfa;
-  --c-shadow: 235 60% 3%;
+  --c-canvas: #0b1020;
+  --c-surface: #111827;
+  --c-raised: #16203a;
+  --c-line: #232e4d;
+  --c-linesoft: #1a2440;
+  --c-ink: #eaeefb;
+  --c-ink2: #a8b1d6;
+  --c-ink3: #6d77a3;
+  --c-royal: #818cf8;
+  --c-royal-soft: #20295c;
+  --c-violet: #a78bfa;
+  --c-ai: #22d3ee;
+  --c-ai-soft: #0c2f3d;
+  --c-blue: #60a5fa;
+  --c-gold: #fbbf24;
+  --c-gold-soft: #33260a;
+  --c-energy: #fb923c;
+  --c-creative: #f472b6;
+  --c-success: #34d399;
+  --c-shadow: 230 65% 2%;
 }
 
 @theme inline {
@@ -44,6 +60,14 @@
   --color-royal: var(--c-royal);
   --color-royalsoft: var(--c-royal-soft);
   --color-vio: var(--c-violet);
+  --color-ai: var(--c-ai);
+  --color-aisoft: var(--c-ai-soft);
+  --color-brand-blue: var(--c-blue);
+  --color-gold: var(--c-gold);
+  --color-goldsoft: var(--c-gold-soft);
+  --color-energy: var(--c-energy);
+  --color-creative: var(--c-creative);
+  --color-success: var(--c-success);
   --font-display: "Space Grotesk", "Inter", sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -111,7 +135,33 @@ body {
 }
 
 .grad-primary {
-  background-image: linear-gradient(120deg, #4338ca, #6d28d9 70%, #7c3aed);
+  background-image: linear-gradient(120deg, #4f46e5, #6d28d9 62%, #7c3aed);
+}
+
+.grad-ai {
+  background-image: linear-gradient(115deg, #06b6d4, #3b82f6 48%, #7c3aed);
+}
+
+.grad-gold {
+  background-image: linear-gradient(120deg, #fbbf24, #f59e0b 55%, #f97316);
+}
+
+.grad-creative {
+  background-image: linear-gradient(120deg, #ec4899, #a855f7);
+}
+
+.text-grad-hero {
+  background-image: linear-gradient(110deg, #4f46e5 5%, #06b6d4 55%, #7c3aed 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-grad-gold {
+  background-image: linear-gradient(110deg, #fbbf24, #f97316);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .text-balance {

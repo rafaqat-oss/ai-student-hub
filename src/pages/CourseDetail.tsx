@@ -3,7 +3,7 @@ import {
   ArrowLeft, Award, BadgeCheck, BarChart3, Bookmark, BookmarkCheck, Check, CheckCircle2, ChevronDown, Clock, Download, FileText,
   Globe, HelpCircle, Layers, ListChecks, Lock, PlayCircle, Star, Users, Zap,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { CourseThumb, Stars, useEnrollAction, useVisibleCatalog } from "./Academy";
 import { myUserId, progressFor, seedReviews, useAcademy } from "../lib/academy";
@@ -46,7 +46,8 @@ export default function CourseDetail() {
   const [reviewText, setReviewText] = useState("");
   const [reviewStars, setReviewStars] = useState(5);
 
-  useMemo(() => { if (course) seedReviews(course.id, REVIEW_SEEDS); }, [course]);
+  useEffect(() => { if (course) seedReviews(course.id, REVIEW_SEEDS); }, [course]);
+  void useMemo;
 
   if (!course) {
     return (

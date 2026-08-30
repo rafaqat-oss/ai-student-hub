@@ -276,27 +276,26 @@ export function Logo({ size = 34, withText = true, light = false }: { size?: num
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
         <defs>
           <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#4338CA" />
+            <stop offset="0" stopColor="#4F46E5" />
             <stop offset="1" stopColor="#7C3AED" />
           </linearGradient>
         </defs>
         <rect width="64" height="64" rx="15" fill="url(#logoGrad)" />
-        {/* open book */}
-        <path d="M13 40.5c6.3-3 12.7-3 19 0 6.3-3 12.7-3 19 0v10.5c-6.3-3-12.7-3-19 0-6.3-3-12.7-3-19 0z" fill="#fff" opacity="0.95" />
-        <path d="M32 40.5V51" stroke="#4338CA" strokeWidth="1.4" />
-        {/* graduation cap */}
-        <path d="M32 11 14.5 19.5 32 28l17.5-8.5z" fill="#fff" />
-        <path d="M23 25.5v6c0 3 4 5.5 9 5.5s9-2.5 9-5.5v-6L32 30z" fill="#fff" opacity="0.72" />
-        <path d="M49 21.5v7" stroke="#F2CE6B" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="49" cy="30.5" r="1.9" fill="#F2CE6B" />
-        {/* neural spark */}
-        <path d="M15.5 30.5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#4FD1E8" />
-        <circle cx="45" cy="41" r="1.7" fill="#4FD1E8" />
-        <circle cx="50" cy="37" r="1.3" fill="#4FD1E8" />
-        <path d="M45 41l5-4" stroke="#4FD1E8" strokeWidth="1.1" strokeLinecap="round" />
+        {/* abstract A — strokes */}
+        <path d="M32 13 16.5 50" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" />
+        <path d="M32 13l15.5 37" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" opacity="0.92" />
+        {/* open-book crossbar */}
+        <path d="M22.5 39.5c3.2-1.9 6.4-1.9 9.5 0 3.1-1.9 6.3-1.9 9.5 0v6.4c-3.2-1.9-6.4-1.9-9.5 0-3.1-1.9-6.3-1.9-9.5 0z" fill="#fff" opacity="0.55" />
+        {/* neural nodes on left stroke */}
+        <circle cx="26.6" cy="25.8" r="2.1" fill="#22D3EE" />
+        <circle cx="22.3" cy="35.5" r="1.5" fill="#22D3EE" />
+        <circle cx="30.4" cy="17.6" r="1.4" fill="#22D3EE" />
+        <path d="M30.4 17.6 26.6 25.8l-4.3 9.7" stroke="#22D3EE" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" fill="none" />
+        {/* gold achievement spark */}
+        <path d="M46.5 15.5l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1z" fill="#FBBF24" />
       </svg>
       {withText && (
-        <span className={cx("font-display font-bold tracking-tight", light ? "text-white" : "text-ink")} style={{ fontSize: size * 0.5 }}>
+        <span className={cx("font-display font-bold uppercase", light ? "text-white" : "text-ink")} style={{ fontSize: size * 0.38, letterSpacing: "0.045em" }}>
           AI Student <span className="text-royal">Hub</span>
         </span>
       )}
