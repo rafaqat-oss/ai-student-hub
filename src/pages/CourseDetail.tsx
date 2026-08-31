@@ -6,17 +6,13 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { CourseThumb, Stars, useEnrollAction, useVisibleCatalog } from "./Academy";
-import { myUserId, progressFor, seedReviews, useAcademy } from "../lib/academy";
+import { myUserId, progressFor, useAcademy } from "../lib/academy";
 import { catById, finalQuiz, instructorById, lessonCount, moduleQuiz } from "../lib/catalog";
 import { useMe, useStore } from "../lib/store";
 import { cx, fmtDate, fmtRelative } from "../lib/utils";
 import { Badge, Button, Textarea } from "../components/ui";
 
-const REVIEW_SEEDS: [string, number, string][] = [
-  ["Nadia R.", 5, "The pacing is perfect — every lesson ends with something concrete you can do. The AI assistant explaining a lesson in beginner terms saved me twice."],
-  ["Jorge M.", 5, "Clear, practical and zero fluff. The module quizzes actually test understanding instead of trivia."],
-  ["Tayyaba S.", 4, "Great structure and the certificate looked professional on my LinkedIn. Would love one more capstone project."],
-];
+
 
 function download(filename: string, content: string) {
   const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
@@ -46,8 +42,7 @@ export default function CourseDetail() {
   const [reviewText, setReviewText] = useState("");
   const [reviewStars, setReviewStars] = useState(5);
 
-  useEffect(() => { if (course) seedReviews(course.id, REVIEW_SEEDS); }, [course]);
-  void useMemo;
+
 
   if (!course) {
     return (
